@@ -1,0 +1,76 @@
+---
+// src/components/SakhTvPromo.astro
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+{!compact && (
+  <section class="mb-12">
+    <div
+      class="rounded-2xl bg-gradient-to-br from-brand-500/20 via-ink-800 to-ink-900 border border-brand-500/30 p-8 md:p-10"
+    >
+      <div class="flex flex-col md:flex-row items-center gap-6">
+        <div class="flex-1">
+          <p class="text-brand-400 text-sm font-semibold uppercase tracking-widest mb-2">Спецпредложение</p>
+          <h3 class="text-2xl md:text-3xl font-bold text-white mb-3">
+            SakhTV.Club — 3 дня бесплатно, без карты
+          </h3>
+          <p class="text-gray-400 mb-4 leading-relaxed">
+            Онлайн-кинотеатр без рекламы: фильмы и сериалы в HD и 4K. Зарегистрируйтесь через
+            Telegram-бота — и получаете полный доступ на 3 дня. Официальные сервисы берут
+            499–899 ₽/мес, а SakhTV стартует от 0 ₽ и не требует банковскую карту.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a
+              href="https://sakhtv.club"
+              target="_blank"
+              rel="noopener"
+              class="px-6 py-3 bg-brand-500 text-ink-950 font-bold rounded-lg hover:bg-brand-400 transition"
+            >
+              Получить 3 дня бесплатно
+            </a>
+            <a
+              href="/sakhtv/"
+              class="px-6 py-3 border border-gray-600 text-gray-300 font-semibold rounded-lg hover:bg-ink-800 transition"
+            >
+              Как активировать
+            </a>
+          </div>
+        </div>
+        <div class="hidden md:block w-40 flex-shrink-0">
+          <img
+            src="/platforms/kinoflex.webp"
+            alt="SakhTV"
+            width="160"
+            height="160"
+            class="rounded-xl"
+            loading="lazy"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+{compact && (
+  <section class="mb-8">
+    <div class="rounded-xl bg-ink-800 border border-brand-500/20 p-4 flex flex-col sm:flex-row items-center gap-4">
+      <div class="flex-1">
+        <p class="text-sm text-gray-300">
+          <strong class="text-brand-400">Спецпредложение:</strong> SakhTV.Club — 3 дня полного доступа
+          бесплатно, без карты, без рекламы.
+        </p>
+      </div>
+      <a
+        href="https://sakhtv.club"
+        target="_blank"
+        rel="noopener"
+        class="px-4 py-2 bg-brand-500 text-ink-950 font-bold rounded-lg hover:bg-brand-400 transition text-sm whitespace-nowrap"
+      >
+        Попробовать бесплатно
+      </a>
+    </div>
+  </section>
+)}

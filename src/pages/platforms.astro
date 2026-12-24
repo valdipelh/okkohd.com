@@ -1,0 +1,116 @@
+---
+// src/pages/platforms.astro
+import PageLayout from '../layouts/PageLayout.astro';
+import SakhTvPromo from '../components/SakhTvPromo.astro';
+import Seo from '../components/Seo.astro';
+
+interface Platform {
+  name: string;
+  file: string;
+  url?: string;
+  description?: string;
+}
+
+// Официальные кинотеатры с описанием
+const official: Platform[] = [
+  { name: 'Кинопоиск', file: 'Кинопоиск HD.png', url: 'https://www.kinopoisk.ru', description: 'Самый большой русскоязычный каталог кино' },
+  { name: 'OKKO', file: 'Okko.jpg', url: 'https://okko.ru', description: 'Онлайн-кинотеатр с эксклюзивными премьерами' },
+  { name: 'ivi', file: 'IVI.png', url: 'https://ivi.in', description: 'Кинотеатр с оригинальными сериалами' },
+  { name: 'Wink', file: 'Wink.png', url: 'https://wink.ru', description: 'Стриминг от «ВимпелКом»' },
+  { name: 'PREMIER', file: 'Premier.png', url: 'https://premier.ru', description: 'Фильмы и сериалы от «ВГТРК»' },
+  { name: 'Амедиатека', file: 'Амедиатека.png', url: 'https://amagame.com', description: 'Авторское и артхаусное кино' },
+  { name: 'Netflix', file: 'Netflix.png', url: 'https://netflix.com', description: 'Мировой лидер в стриминге' },
+  { name: 'Disney+', file: 'Disney+.webp', url: 'https://disneyplus.com', description: 'Мир Marvel, Star Wars и Pixar' },
+];
+
+// Каталог площадок (только логотипы)
+const catalog: Platform[] = [
+  { name: 'Amazon Prime Video', file: 'Amazon Prime Video.jpg' },
+  { name: 'Apple TV+', file: 'Apple TV+.png' },
+  { name: 'Baskino', file: 'Baskino.webp' },
+  { name: 'Filmix', file: 'Filmix.png' },
+  { name: 'Gidonline', file: 'Gidonline.png' },
+  { name: 'HDrezka', file: 'HDrezka.webp' },
+  { name: 'Kinogo', file: 'Kinogo.jpg' },
+  { name: 'Kinokrad', file: 'Kinokrad.jpg' },
+  { name: 'Lampa', file: 'Lampa.png' },
+  { name: 'LazyMedia Deluxe', file: 'LazyMedia Deluxe.webp' },
+  { name: 'LordFilm', file: 'LordFilm.png' },
+  { name: 'Rezka', file: 'Rezka.png' },
+  { name: 'Seasonvar', file: 'Seasonvar.png' },
+  { name: 'SerialZona', file: 'SerialZona.jpg' },
+  { name: 'SeriesCast', file: 'SeriesCast.png' },
+  { name: 'Soap4.me', file: 'Soap4.me.png' },
+  { name: 'START', file: 'START.jpg' },
+  { name: 'VseSeriali', file: 'VseSeriali.jpg' },
+  { name: 'Zetflix', file: 'Zetflix.png' },
+  { name: 'Zona', file: 'Zona.png' },
+  { name: 'Кинопаб', file: 'Кинопаб.webp' },
+];
+---
+
+<PageLayout
+  title="Все видеоплатформы — OkkHD | Где смотреть кино"
+  description="Список всех видеоплатформ для просмотра фильмов и сериалов: официальные кинотеатры и альтернативные площадки. OkkHD — Око HD, Okko HD, Окко HD."
+>
+  <slot name="head">
+    <Seo
+      title="Все видеоплатформы — OkkHD"
+      description="Официальные кинотеатры и альтернативные площадки для просмотра кино онлайн."
+    />
+  </slot>
+
+  <div class="max-w-5xl mx-auto px-4 py-8">
+    <h1 class="text-2xl sm:text-3xl font-bold text-white mb-8">Все видеоплатформы</h1>
+
+    <section class="mb-12">
+      <h2 class="text-lg font-bold text-white mb-4">Официальные кинотеатры</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+        {official.map((p) => (
+          <a
+            key={p.name}
+            href={p.url || '#'}
+            target="_blank"
+            rel="noopener nofollow"
+            class="card-hover bg-ink-800 rounded-xl p-4 border border-ink-700 hover:border-gray-500 flex flex-col items-center text-center"
+          >
+            <img
+              src={`/platforms/${p.file}`}
+              alt={p.name}
+              width="80"
+              height="80"
+              loading="lazy"
+              class="w-20 h-20 object-contain mb-3 rounded-lg bg-ink-700 p-2"
+            />
+            <p class="font-semibold text-white text-sm">{p.name}</p>
+            {p.description && <p class="text-xs text-gray-500 mt-1">{p.description}</p>}
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-12">
+      <h2 class="text-lg font-bold text-white mb-4">Каталог площадок</h2>
+      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4">
+        {catalog.map((p) => (
+          <div
+            key={p.name}
+            class="card-hover bg-ink-800 rounded-xl p-4 border border-ink-700 flex flex-col items-center text-center"
+          >
+            <img
+              src={`/platforms/${p.file}`}
+              alt={p.name}
+              width="80"
+              height="80"
+              loading="lazy"
+              class="w-16 h-16 object-contain mb-2 rounded-lg bg-ink-700 p-1.5"
+            />
+            <p class="text-xs text-gray-400 truncate w-full">{p.name}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <SakhTvPromo />
+  </div>
+</PageLayout>

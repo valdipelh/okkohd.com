@@ -1,0 +1,156 @@
+---
+// src/pages/index.astro
+import PageLayout from '../layouts/PageLayout.astro';
+import Row from '../components/Row.astro';
+import SakhTvPromo from '../components/SakhTvPromo.astro';
+import Card from '../components/Card.astro';
+import Seo from '../components/Seo.astro';
+import { getMovies, getSerials, getCollections, topRated, newest } from '../utils/catalog';
+
+const movies = getMovies();
+const serials = getSerials();
+const collections = getCollections();
+
+const topMovies = topRated(movies, 12, 7);
+const topSerials = topRated(serials, 12, 7);
+const newMovies = newest(movies, 12, 2024);
+const newSerials = newest(serials, 12, 2024);
+
+// Топ подборки по числу тайтлов
+const topCollections = [...collections]
+  .map((c) => ({ ...c, size: c.movies.length + c.serials.length }))
+  .filter((c) => c.size > 3)
+  .sort((a, b) => b.size - a.size)
+  .slice(0, 8);
+
+// Hero: первый топ-фильм с бэкдропом
+const hero = topMovies.find((m) => m.backdrop) || topMovies[0];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'OkkHD',
+    alternateName: ['Око HD', 'Okko HD', 'Окко HD', 'Oko OkkHD'],
+    url: 'https://okkohd.com/',
+    description:
+      'OkkHD — каталог фильмов и сериалов. Смотрите онлайн на Кинопоиск, SakhTV и других площадках. Око, Okko HD, Окко HD.',
+  },
+];
+---
+
+<PageLayout
+  title="OkkHD — фильмы и сериалы онлайн | Каталог Око HD, Okko HD"
+  description="OkkHD — большой каталог фильмов и сериалов. Кнопки для просмотра на Кинопоиске, SakhTV и других площадках. Око, Oko, Okko HD, Окко HD — смотрите кино в HD без регистрации."
+>
+  <slot name="head">
+    <Seo title="OkkHD — фильмы и сериалы онлайн" description="OkkHD — каталог фильмов и сериалов. Кнопки для просмотра на Кинопоиске, SakhTV и других площадках." jsonLd={jsonLd} image={hero?.backdrop || hero?.poster} />
+  </slot>
+
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Hero -->
+    {hero && (
+      <section class="relative rounded-2xl overflow-hidden mb-12 border border-ink-700">
+        {hero.backdrop && (
+          <img
+            src={hero.backdrop}
+            alt={hero.title}
+            class="absolute inset-0 w-full h-full object-cover opacity-30"
+            fetchpriority="high"
+            width="1920"
+            height="800"
+          />
+        )}
+        <div class="relative p-8 md:p-12 bg-gradient-to-r from-ink-950 via-ink-950/90 to-ink-950/40">
+          <div class="flex items-center gap-6">
+            <img
+              src={hero.poster || '/placeholder-poster.webp'}
+              alt={hero.title}
+              width="180"
+              height="270"
+              class="w-32 sm:w-40 md:w-44 rounded-xl shadow-2xl flex-shrink-0"
+            />
+            <div>
+              <p class="text-brand-400 text-sm font-semibold uppercase tracking-widest mb-2">
+                {hero.kind === 'movie' ? 'Фильм' : 'Сериал'} · {hero.year}
+              </p>
+              <h1 class="text-3xl sm:text-4xl font-bold text-white mb-2">{hero.titleRu || hero.title}</h1>
+              <p class="text-gray-400 mb-4 line-clamp-2 max-w-xl">{hero.overviewShort}</p>
+              <div class="flex flex-wrap gap-3">
+                <a
+                  href={hero.path}
+                  class="px-6 py-3 bg-brand-500 text-ink-950 font-bold rounded-lg hover:bg-brand-400 transition"
+                >
+                  Смотреть {hero.kind === 'movie' ? 'фильм' : 'сериал'}
+                </a>
+                <a
+                  href="/filmy/"
+                  class="px-6 py-3 border border-gray-600 text-gray-300 font-semibold rounded-lg hover:bg-ink-800 transition"
+                >
+                  Все фильмы
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Новинки -->
+    <Row title="Новинки фильмов" items={newMovies} />
+    <Row title="Новинки сериалов" items={newSerials} />
+
+    <!-- Промо -->
+    <SakhTvPromo />
+
+    <!-- Лучшие -->
+    <Row title="Лучшие фильмы" items={topMovies} />
+    <Row title="Лучшие сериалы" items={topSerials} />
+
+    <!-- Подборки -->
+    <section class="mb-12">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl sm:text-2xl font-bold text-white">Топ подборки</h2>
+        <a href="/podborki/" class="text-sm text-brand-400 hover:underline">Все подборки →</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {topCollections.map((col) => (
+          <a
+            href={`/podborki/${col.slug}/`}
+            class="card-hover bg-ink-800 rounded-xl p-4 border border-ink-700 hover:border-brand-500/40"
+          >
+            <p class="font-semibold text-white text-sm line-clamp-2">{col.title}</p>
+            <p class="text-xs text-gray-500 mt-2">{col.size} тайтлов</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Что такое OkkHD -->
+    <section class="mb-12">
+      <div class="rounded-2xl bg-ink-900 border border-ink-700 p-8">
+        <h2 class="text-xl font-bold text-white mb-4">Что такое OkkHD?</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
+          <div>
+            <p class="text-brand-400 font-semibold mb-1">Большой каталог</p>
+            <p class="text-gray-400">
+              Более 20 000 фильмов и сериалов: новинки, классика, мультфильмы, зарубежные и российские релизы.
+            </p>
+          </div>
+          <div>
+            <p class="text-brand-400 font-semibold mb-1">Кнопки для просмотра</p>
+            <p class="text-gray-400">
+              На странице каждого тайтла — прямые ссылки на Кинопоиск (7 зеркал), SakhTV и другие площадки.
+            </p>
+          </div>
+          <div>
+            <p class="text-brand-400 font-semibold mb-1">Спецпредложение</p>
+            <p class="text-gray-400">
+              SakhTV.Club — 3 дня полного доступа бесплатно, без банковской карты. Кинотеатр в HD без рекламы.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</PageLayout>

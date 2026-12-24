@@ -1,0 +1,20 @@
+{
+  "name": "okkohd-com",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "bash deploy.sh"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.4.1",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^7.0.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

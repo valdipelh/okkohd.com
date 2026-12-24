@@ -1,0 +1,67 @@
+---
+// src/pages/serialy/[...page].astro
+// Каталог /serialy/ (страница 1). Пагинация — в /serialy/page/N/
+import PageLayout from '../../layouts/PageLayout.astro';
+import Card from '../../components/Card.astro';
+import SakhTvPromo from '../../components/SakhTvPromo.astro';
+import Seo from '../../components/Seo.astro';
+import { getSerials, paginate } from '../../utils/catalog';
+
+export async function getStaticPaths() {
+  const serials = getSerials();
+  if (!serials.length) return [];
+  return [{ params: { page: undefined } }];
+}
+
+const serials = getSerials();
+const pages = paginate(serials);
+const items = pages[0] || [];
+const totalPages = pages.length;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Каталог сериалов',
+    url: 'https://okkohd.com/serialy/',
+  },
+];
+---
+
+<PageLayout
+  title="Каталог сериалов — OkkHD | Сериалы Око HD, Okko HD"
+  description="Каталог сериалов OkkHD: все сериалы с рейтингом, описаниями и кнопками для просмотра на площадках."
+>
+  <slot name="head">
+    <Seo
+      title="Каталог сериалов — OkkHD"
+      description="Все сериалы в каталоге OkkHD. Смотрите на Кинопоиске, SakhTV и других площадках."
+      jsonLd={jsonLd}
+      nextUrl={totalPages > 1 ? 'https://okkohd.com/serialy/page/2/' : undefined}
+    />
+  </slot>
+
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl sm:text-3xl font-bold text-white">Все сериалы</h1>
+      <span class="text-sm text-gray-500">{serials.length.toLocaleString('ru-RU')} сериалов</span>
+    </div>
+
+    <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 sm:gap-4">
+      {items.map((item) => <Card item={item} compact />)}
+    </div>
+
+    <SakhTvPromo compact />
+
+    {totalPages > 1 && (
+      <nav class="mt-10 flex items-center justify-center gap-2 flex-wrap">
+        <a
+          href="/serialy/page/2/"
+          class="px-4 py-2 bg-ink-800 rounded-lg text-sm text-gray-300 hover:bg-ink-700 transition"
+        >
+          Далее →
+        </a>
+      </nav>
+    )}
+  </div>
+</PageLayout>

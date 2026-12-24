@@ -1,0 +1,194 @@
+---
+// src/pages/serialy/[slug].astro
+import PageLayout from '../../layouts/PageLayout.astro';
+import SakhTvPromo from '../../components/SakhTvPromo.astro';
+import Seo from '../../components/Seo.astro';
+import {
+  getSerials,
+  pickRelated,
+  getWatchLinks,
+  getSakhTvUrl,
+} from '../../utils/catalog';
+import type { CatalogItem } from '../../utils/catalog';
+
+export async function getStaticPaths() {
+  const allSerials = getSerials();
+  return allSerials.map((item, idx) => ({
+    params: { slug: item.slug },
+    props: {
+      item,
+      related: pickRelated(allSerials, idx, 8),
+    },
+  }));
+}
+
+const { item, related } = Astro.props as { item: CatalogItem; related: CatalogItem[] };
+const watchLinks = getWatchLinks(item);
+const sakhUrl = getSakhTvUrl(item);
+
+const jsonLd: Record<string, any>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TVSeries',
+    name: item.titleRu || item.title,
+    alternateName: item.titleEn,
+    url: `https://okkohd.com/serialy/${item.slug}/`,
+    image: item.poster || undefined,
+    description: item.overview,
+    ...(item.kpRating ? {
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: item.kpRating,
+        ratingCount: 1,
+      },
+    } : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: 'https://okkohd.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Сериалы', item: 'https://okkohd.com/serialy/' },
+      { '@type': 'ListItem', position: 3, name: item.title, item: `https://okkohd.com/serialy/${item.slug}/` },
+    ],
+  },
+];
+---
+
+<PageLayout
+  title={`${item.titleRu} (${item.year || 'г.г.'}) — смотреть онлайн | OkkHD`}
+  description={`${item.titleRu} — ${item.kpRating ? `рейтинг Кинопоиск ${item.kpRating}` : 'смотреть онлайн'}. Описание, постер и кнопки для просмотра на Кинопоиск, SakhTV и других площадках.`}
+  image={item.poster}
+>
+  <slot name="head">
+    <Seo
+      title={`${item.titleRu} (${item.year || 'г.г.'}) — смотреть онлайн | OkkHD`}
+      description={item.overviewShort}
+      image={item.poster}
+      jsonLd={jsonLd}
+    />
+  </slot>
+
+  <div class="relative">
+    {item.backdrop && (
+      <div class="absolute inset-0 -z-10">
+        <img
+          src={item.backdrop}
+          alt=""
+          class="w-full h-96 object-cover opacity-30"
+          width="1920"
+          height="512"
+        />
+        <div class="absolute inset-0 bg-gradient-to-b from-ink-950/70 via-ink-950/40 to-ink-950" />
+      </div>
+    )}
+
+    <div class="max-w-5xl mx-auto px-4 py-8">
+      <div class="flex flex-col sm:flex-row gap-6 mb-8">
+        <img
+          src={item.poster || '/placeholder-poster.svg'}
+          alt={item.title}
+          width="220"
+          height="330"
+          class="w-40 sm:w-52 rounded-xl shadow-2xl flex-shrink-0 bg-ink-800"
+          fetchpriority="high"
+        />
+        <div class="flex-1 min-w-0">
+          <p class="text-brand-400 text-sm font-semibold uppercase tracking-widest mb-2">
+            Сериал {item.year && `· с ${item.year}`}
+          </p>
+          <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-1">{item.titleRu}</h1>
+          {item.titleEn !== item.titleRu && (
+            <p class="text-gray-400 text-lg mb-4">{item.titleEn}</p>
+          )}
+
+          <div class="flex flex-wrap gap-2 mb-5">
+            {item.kpRating && (
+              <span class="text-xs bg-ink-800 border border-ink-700 rounded-full px-3 py-1 text-gray-300">
+                <span class="text-brand-400 font-bold">КП {item.kpRating.toFixed(1)}</span>
+              </span>
+            )}
+            {item.imdbRating && (
+              <span class="text-xs bg-ink-800 border border-ink-700 rounded-full px-3 py-1 text-gray-300">
+                <span class="text-green-400 font-bold">IMDb {item.imdbRating.toFixed(1)}</span>
+              </span>
+            )}
+          </div>
+
+          <a
+            href={sakhUrl}
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-2 px-6 py-3 bg-brand-500 text-ink-950 font-bold rounded-lg hover:bg-brand-400 transition mb-4"
+          >
+            🎬 Смотреть на SakhTV.Club
+          </a>
+        </div>
+      </div>
+
+      <section class="mb-10">
+        <h2 class="text-lg font-bold text-white mb-4">Все площадки для просмотра</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          {watchLinks.map((link) => (
+            <a
+              key={link.host + link.name}
+              href={link.url}
+              target="_blank"
+              rel="noopener nofollow"
+              class="card-hover bg-ink-800 border border-ink-700 rounded-xl p-3 flex items-center gap-3 hover:border-gray-500 transition"
+            >
+              <span
+                class="w-3 h-3 rounded-full flex-shrink-0"
+                style={{ backgroundColor: link.color }}
+                aria-hidden
+              />
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-white truncate">{link.name}</p>
+                <p class="text-xs text-gray-500 truncate">{link.host}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {item.overview && (
+        <section class="mb-10">
+          <h2 class="text-lg font-bold text-white mb-4">Описание</h2>
+          <p class="text-gray-400 leading-relaxed whitespace-pre-line max-w-3xl">{item.overview}</p>
+        </section>
+      )}
+
+      <SakhTvPromo compact />
+
+      {related.length > 0 && (
+        <div class="mt-10">
+          <h2 class="text-lg font-bold text-white mb-4">Похожие сериалы</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {related.map((r) => (
+              <a
+                key={r.slug}
+                href={r.path}
+                class="card-hover bg-ink-800 rounded-xl overflow-hidden"
+              >
+                <img
+                  src={r.poster || '/placeholder-poster.svg'}
+                  alt={r.title}
+                  width="200"
+                  height="300"
+                  loading="lazy"
+                  class="w-full aspect-[2/3] object-cover"
+                />
+                <div class="p-2.5">
+                  <p class="text-sm font-semibold text-white truncate">{r.title}</p>
+                  <p class="text-xs text-gray-500">
+                    {r.year || ''}{r.rating ? ` · ★ ${r.rating.toFixed(1)}` : ''}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</PageLayout>

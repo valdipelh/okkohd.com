@@ -1,0 +1,43 @@
+---
+// src/components/Card.astro
+import type { CatalogItem } from '../utils/catalog';
+
+interface Props {
+  item: CatalogItem;
+  compact?: boolean;
+}
+
+const { item, compact = false } = Astro.props;
+const fallbackPoster = '/placeholder-poster.svg';
+
+const imgSrc = item.poster || fallbackPoster;
+const isExternal = imgSrc !== fallbackPoster;
+---
+
+<a
+  href={item.path}
+  class={`card-hover group flex-shrink-0 bg-ink-800 rounded-xl overflow-hidden ${compact ? 'w-32 sm:w-36' : 'w-40 sm:w-44 md:w-48'}`}
+>
+  <div class="relative w-full aspect-[2/3] bg-ink-700 overflow-hidden">
+    <img
+      src={imgSrc}
+      alt={item.title}
+      loading="lazy"
+      width="200"
+      height="300"
+      class={`w-full h-full object-cover ${isExternal ? 'group-hover:scale-105 transition-transform duration-300' : ''}`}
+    />
+    {item.rating && (
+      <div class="absolute top-2 left-2 bg-black/80 text-brand-400 text-xs font-bold px-2 py-0.5 rounded-md">
+        ★ {item.rating.toFixed(1)}
+      </div>
+    )}
+  </div>
+  <div class="p-2.5">
+    <p class="font-semibold text-sm text-white truncate" title={item.title}>{item.title}</p>
+    <p class="text-xs text-gray-500 mt-0.5">
+      {item.titleEn !== item.title && <span class="truncate block text-xs text-gray-400">{item.titleEn}</span>}
+      {item.year && <span class="text-gray-500"> · {item.year}</span>}
+    </p>
+  </div>
+</a>

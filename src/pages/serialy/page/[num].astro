@@ -1,0 +1,104 @@
+---
+// src/pages/serialy/page/[num].astro
+// Явная пагинация: /serialy/page/N/
+import PageLayout from '../../../layouts/PageLayout.astro';
+import Card from '../../../components/Card.astro';
+import SakhTvPromo from '../../../components/SakhTvPromo.astro';
+import Seo from '../../../components/Seo.astro';
+import { getSerials, paginate } from '../../../utils/catalog';
+
+function getPageNumbers(current: number, total: number): (number | '...')[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const nums: (number | '...')[] = [];
+  nums.push(1);
+  if (current > 3) nums.push('...');
+  for (let i = Math.max(2, current - 1); i <= Math.min(total - 1, current + 1); i++) nums.push(i);
+  if (current < total - 2) nums.push('...');
+  nums.push(total);
+  return nums;
+}
+
+export async function getStaticPaths() {
+  const serials = getSerials();
+  const pages = paginate(serials);
+  const paths: { params: { num: string } }[] = [];
+  for (let n = 2; n <= pages.length; n++) {
+    paths.push({ params: { num: String(n) } });
+  }
+  return paths;
+}
+
+const { num } = Astro.params as { num: string };
+const pageNum = parseInt(num, 10);
+const serials = getSerials();
+const pages = paginate(serials);
+const items = pages[pageNum - 1] || [];
+const totalPages = pages.length;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: `Каталог сериалов — страница ${pageNum}`,
+    url: `https://okkohd.com/serialy/page/${pageNum}/`,
+  },
+];
+---
+
+<PageLayout
+  title={`Сериалы — страница ${pageNum} | OkkHD`}
+  description={`Сериалы — страница ${pageNum} из ${totalPages}. Каталог OkkHD: все сериалы с рейтингом и кнопками для просмотра на площадках.`}
+>
+  <slot name="head">
+    <Seo
+      title={`Сериалы — страница ${pageNum} | OkkHD`}
+      description={`Каталог сериалов OkkHD, страница ${pageNum}. Смотрите на Кинопоиске, SakhTV и других площадках.`}
+      jsonLd={jsonLd}
+      prevUrl={pageNum > 2 ? `https://okkohd.com/serialy/page/${pageNum - 1}/` : 'https://okkohd.com/serialy/'}
+      nextUrl={pageNum < totalPages ? `https://okkohd.com/serialy/page/${pageNum + 1}/` : undefined}
+    />
+  </slot>
+
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl sm:text-3xl font-bold text-white">Сериалы — страница {pageNum}</h1>
+      <span class="text-sm text-gray-500">{serials.length.toLocaleString('ru-RU')} сериалов</span>
+    </div>
+
+    <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 sm:gap-4">
+      {items.map((item) => <Card item={item} compact />)}
+    </div>
+
+    <SakhTvPromo compact />
+
+    <nav class="mt-10 flex items-center justify-center gap-2 flex-wrap">
+      <a
+        href={pageNum === 2 ? '/serialy/' : `/serialy/page/${pageNum - 1}/`}
+        class="px-4 py-2 bg-ink-800 rounded-lg text-sm text-gray-300 hover:bg-ink-700 transition"
+      >
+        ← Назад
+      </a>
+      {getPageNumbers(pageNum, totalPages).map((n, i) =>
+        n === '...' ? (
+          <span key={`dot-${i}`} class="px-2 text-gray-500">…</span>
+        ) : (
+          <a
+            key={n}
+            href={n === 1 ? '/serialy/' : `/serialy/page/${n}/`}
+            class={`px-3 py-2 rounded-lg text-sm transition ${n === pageNum ? 'bg-brand-500 text-ink-950 font-bold' : 'bg-ink-800 text-gray-300 hover:bg-ink-700'}`}
+          >
+            {n}
+          </a>
+        )
+      )}
+      {pageNum < totalPages && (
+        <a
+          href={`/serialy/page/${pageNum + 1}/`}
+          class="px-4 py-2 bg-ink-800 rounded-lg text-sm text-gray-300 hover:bg-ink-700 transition"
+        >
+          Вперёд →
+        </a>
+      )}
+    </nav>
+  </div>
+</PageLayout>

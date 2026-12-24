@@ -1,0 +1,32 @@
+---
+// src/components/Header.astro
+---
+
+<header class="sticky top-0 z-50 bg-ink-950/90 backdrop-blur border-b border-ink-700">
+  <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2 group">
+      <span class="text-2xl font-bold tracking-tight">
+        <span class="text-brand-400">ОК</span>
+        <span class="text-white">О</span>
+        <span class="text-brand-400">HD</span>
+      </span>
+      <span class="text-xs text-gray-500 group-hover:text-gray-300 transition hidden sm:block">
+        каталог кино и сериалов
+      </span>
+    </a>
+    <nav class="flex items-center gap-5 text-sm">
+      <a href="/filmy/" class="text-gray-300 hover:text-white transition">Фильмы</a>
+      <a href="/serialy/" class="text-gray-300 hover:text-white transition">Сериалы</a>
+      <a href="/podborki/" class="text-gray-300 hover:text-white transition hidden sm:block">Подборки</a>
+      <a href="/platforms/" class="text-gray-300 hover:text-white transition hidden sm:block">Платформы</a>
+      <a
+        href="https://sakhtv.club"
+        target="_blank"
+        rel="noopener"
+        class="px-4 py-2 bg-brand-500 text-ink-950 font-semibold rounded-lg hover:bg-brand-400 transition text-sm"
+      >
+        SakhTV
+      </a>
+    </nav>
+  </div>
+</header>
